@@ -23,7 +23,7 @@ freepass-wifi에 관심을 가져 주셔서 감사합니다. 참여하시는 모
 
 Linux와 Windows 판은 이 저장소의 한 줄 설치로 설치됩니다. 한 줄 설치는 각 운영체제 저장소에서 GitHub가 Latest로 표시한 릴리스를 받아 아래 순서로 처리합니다. 아래 형식을 지키면 따로 맞추지 않아도 연결됩니다.
 
-1. `freepass-wifi`가 이미 있으면 `freepass-wifi status`를 실행합니다. 출력이 `freepass-wifi is off`로 시작하면 꺼진 것으로, 그 밖의 출력은 켜진 것으로 봅니다.
+1. `freepass-wifi`가 이미 있으면 `freepass-wifi status`를 실행합니다. 표준 출력이 `freepass-wifi is off`로 시작하면(`freepass-wifi is off (not installed)`는 제외) 꺼진 것으로, 그 밖의 출력은 켜진 것으로 봅니다.
 2. 압축 파일과 `.sha256`을 받아 값이 같은지 확인합니다.
 3. 압축을 풀고, 푼 폴더에서 설치 스크립트를 인자 없이 실행합니다. Linux는 `./install.sh`, Windows는 `powershell -ExecutionPolicy Bypass -File install.ps1`로 실행합니다.
 4. 1에서 꺼져 있었다면 `freepass-wifi status`를, 아니었다면 `freepass-wifi on`을 실행합니다.
@@ -42,11 +42,11 @@ Linux와 Windows 판은 이 저장소의 한 줄 설치로 설치됩니다. 한 
 
 - 설치만 합니다. 켜거나 끄지 않고, 켜짐/꺼짐 설정도 바꾸지 않습니다.
 - 이전 버전이 실행 중이어도 설치가 성공해야 합니다. 새 버전은 4단계의 `on`이 띄웁니다. Windows에서는 실행 중인 exe의 이름을 바꾼 뒤 새 파일을 넣는 방법을 쓸 수 있습니다.
-- 설치가 끝나면 새 터미널에서 `freepass-wifi`를 이름만으로 실행할 수 있어야 합니다. Windows에서는 사용자 PATH에 추가합니다.
+- 설치가 끝나면 `freepass-wifi`를 이름만으로 실행할 수 있어야 합니다. Linux에서는 4단계가 같은 셸에서 바로 실행하므로 현재 `PATH`(예: `/usr/local/bin`)에 설치하고, Windows에서는 사용자 PATH에 추가합니다.
 - 일반 사용자 권한으로 실행됩니다. 관리자 권한이 필요하면 스크립트가 직접 요청합니다.
 - 성공하면 0으로 끝납니다. 실패하면 오류를 출력하고 0이 아닌 값으로 끝냅니다.
 
 ### 명령
 
-- `status`: 꺼져 있으면 `freepass-wifi is off`로 시작하는 줄을 출력합니다. 업데이트할 때는 이미 설치된 버전이 이 질문에 답하므로, 이 문구는 바꾸지 않습니다.
+- `status`: 꺼져 있으면 표준 출력이 `freepass-wifi is off`로 시작하게 출력합니다. 업데이트할 때는 이미 설치된 버전이 이 질문에 답하므로, 이 문구는 바꾸지 않습니다.
 - `on`: 관리자 권한 없이 켭니다. 이미 켜져 있어도 다시 시작해서 새로 설치한 버전이 돌게 합니다.
