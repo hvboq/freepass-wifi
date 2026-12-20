@@ -90,19 +90,19 @@ install_linux() {
   url="https://github.com/freepass-wifi/freepass-wifi-linux/releases/latest/download/$asset"
   old_umask=$(umask)
   umask 077
-  tmp=$(mktemp -d)
-  chmod 700 "$tmp"
   trap cleanup EXIT
   trap 'cleanup; trap - HUP; kill -HUP $$' HUP
   trap 'cleanup; trap - INT; kill -INT $$' INT
   trap 'cleanup; trap - TERM; kill -TERM $$' TERM
+  tmp=$(mktemp -d)
+  chmod 700 -- "$tmp"
   curl -fsSL --proto '=https' --tlsv1.2 -o "$tmp/$asset" "$url" || fail "cannot download $asset"
   curl -fsSL --proto '=https' --tlsv1.2 -o "$tmp/$asset.sha256" "$url.sha256" || fail "cannot download $asset.sha256"
   expected=
   IFS=$(printf ' \t\r') read -r expected _ < "$tmp/$asset.sha256" || true
   is_sha256 "$expected" || fail "invalid checksum file for $asset"
   expected=$(normalize_sha256 "$expected")
-  actual_line=$(cd "$tmp" && sha256_file "$asset") || fail "cannot checksum $asset"
+  actual_line=$(CDPATH= cd -- "$tmp" >/dev/null && sha256_file "$asset") || fail "cannot checksum $asset"
   actual=
   IFS=$(printf ' \t\r') read -r actual _ <<EOF || true
 $actual_line
@@ -111,15 +111,16 @@ EOF
   actual=$(normalize_sha256 "$actual")
   [ "$expected" = "$actual" ] || fail "checksum mismatch for $asset"
   check_archive "$tmp/$asset"
-  mkdir "$tmp/package"
-  chmod 700 "$tmp/package"
+  mkdir -- "$tmp/package"
+  chmod 700 -- "$tmp/package"
+  umask "$old_umask"
   tar -xzf "$tmp/$asset" -C "$tmp/package"
   [ ! -L "$tmp/package" ] && [ -d "$tmp/package" ] &&
     [ ! -L "$tmp/package/install.sh" ] && [ -f "$tmp/package/install.sh" ] ||
     fail "missing or unsafe install.sh in $asset"
   (
-    umask "$old_umask"
-    cd "$tmp/package"
+    CDPATH= cd -- "$tmp/package" >/dev/null
+    [ -x ./install.sh ] || fail "package install.sh is not executable"
     ./install.sh
   )
 }
